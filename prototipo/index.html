@@ -162,7 +162,7 @@ select.campo.con-valor{border-color:var(--accion);background-color:var(--bg-apoy
 .tabla .der{text-align:right;padding-right:24px}.tabla small{display:block;font:inherit;color:var(--texto-secundario)}
 /* Todas las filas iguales; se resaltan solo con el mouse encima */
 .tabla tbody tr:hover td{background:var(--gray-100)}
-.pag{display:flex;justify-content:flex-end;align-items:center;color:var(--texto-secundario)}.pag div{display:flex;align-items:center;gap:4px}.pag b{width:40px;height:40px;display:grid;place-items:center;border-radius:8px;background:var(--bg-seleccion);color:var(--texto-titulo)}
+.pag{display:flex;justify-content:flex-end;align-items:center;color:var(--texto-secundario)}.pag div{display:flex;align-items:center;gap:4px}.pag b,.pag__n{width:40px;height:40px;display:grid;place-items:center;border:0;padding:0;border-radius:8px;background:none;color:var(--texto-secundario);font:var(--t-boton)}.pag__n:hover{background:var(--bg-apoyo)}.pag b,.pag__n[aria-current]{background:var(--bg-seleccion);color:var(--texto-titulo)}
 
 /* Historial del socio: tres columnas, sin scroll horizontal ni acciones */
 .tabla--socio{overflow:hidden}.tabla--socio table{font:var(--t-body)}.tabla--socio th,.tabla--socio td{padding:14px 8px}.tabla--socio th:last-child,.tabla--socio td:last-child{padding-right:16px;width:1%}.tabla--socio .der{padding-right:16px}.tabla--socio td:first-child{white-space:normal}
@@ -423,7 +423,7 @@ const cuotaDe=(x,c)=>`<div class="modal__cuota fila"><div>${mes(x.per)}<strong>$
 const acciones=(a,b)=>`<div class="modal__acc"><button class="btn" ${a[1]}>${a[0]}</button><button class="btn btn--pri" ${b[1]}>${b[0]}</button></div>`;
 const cuerpoModal=(tit,cont)=>`<div class="fila"><h2 id="dt" tabindex="-1">${tit}</h2><button class="icb" data-cerrar aria-label="Cerrar">${ico('x')}</button></div>${cont}`;
 const mDetalle=x=>{const o=x.cob==='Cobrado',sd='Sin datos',f=x.fecha||sd;return `${quien(x,1)}${cuotaDe(x,x.cob)}${datos({'Vencimiento':`<span class="num">10/${x.per}</span> ${chip(x.ven)}`,'Operación':chip(x.ope),'Medio de pago':x.med||'Sin medio','Seguimiento':chip(x.seg?'En seguimiento':'Sin seguimiento'),'Origen':x.ori||sd,'Fecha de pago':f,'Fecha de confirmación':f})}${o?`<button class="btn btn--pri" style="width:100%" data-baja="${x.id}">${ico('down')}Descargar comprobante</button>`:''}`};
-const mEfectivo=x=>`${quien(x,1)}${cuotaDe(x,x.cob)}${datos({'Fecha de recepción':HOY,'Medio de pago':'Efectivo'})}<p>Confirmá solo si recibiste el importe completo.</p>${acciones(['Cancelar','data-cerrar'],['Confirmar registro',`data-registra="${x.id}"`])}`;
+const mEfectivo=x=>`${quien(x)}${cuotaDe(x,x.cob)}${datos({'Fecha de recepción':HOY,'Medio de pago':'Efectivo'})}<p>Confirmá solo si recibiste el importe completo.</p>${acciones(['Cancelar','data-cerrar'],['Confirmar registro',`data-registra="${x.id}"`])}`;
 /* Orden definido por Jimena: socio, importe a cobrar con su estado, comprobante adjunto, aviso y acciones. El comprobante es evidencia: va en una hoja sobre gris, sin estados de éxito. Hora y referencia ficticias */
 const ENVIO={juan:['8:52','0048213957'],laura:['9:41','0048216302'],valentina:['8:15','0048209431'],lorena:['9:03','0048214770']};
 const mValidar=x=>{const [hora,ref]=ENVIO[x.id];return `${quien(x)}<section class="contra" aria-label="Cuota registrada en Ronda"><div><small>Importe a cobrar</small><strong>${x.imp}</strong></div>${chip(x.ope)}</section><section class="adjunto" aria-label="Archivo adjunto"><p class="adjunto__de">${ico('file',16)}Archivo adjunto</p><div class="adjunto__hoja"><h3>Comprobante de transferencia</h3><div class="adjunto__imp"><small>Importe transferido</small><strong>${x.imp}</strong><small>${largo(HOY)}, ${hora} h</small></div>${datos({'Titular de la cuenta de origen':x.nom,'Destinatario':CLUB,'N.º de referencia':ref})}</div></section><p>Antes de validar, revisá que el dinero haya ingresado a la cuenta del club.</p>${acciones(['Rechazar transferencia',`data-rechaza="${x.id}"`],['Validar transferencia',`data-valida="${x.id}"`])}`};
@@ -472,10 +472,10 @@ async function pdfComprobante(html,titulo){const h=document.createElement('div')
 
 /* Tesorería · Cobranzas. Lee el estado compartido S (app.js) */
 const filas=()=>FILAS().map(x=>{const y={...x,seg:S.seg[x.id]??x.seg},cobra=(med,ori,p)=>Object.assign(y,{cob:'Cobrado',ope:'Aprobada',med,fecha:HOY,ori,p});
- if(x.id==='laura'&&S.pago==='proceso')Object.assign(y,{ope:'En proceso',med:'Mercado Pago',p:3});
+ if(x.id==='laura'&&S.pago==='proceso')Object.assign(y,{ope:'En proceso',med:'Mercado Pago'});
  if(x.id==='laura'&&S.pago==='validacion')Object.assign(y,{ope:'En validación',med:'Transferencia',p:.5});
  if(x.id==='laura'&&S.pago==='pendiente'&&S.rechazo)Object.assign(y,{ope:'Rechazada',med:'Transferencia',p:1.6});
- if(x.id==='laura'&&S.pago==='pagada')cobra(S.medioPago||'Mercado Pago',['Efectivo','Transferencia'].includes(S.medioPago)?'Manual':'Automático',4);
+ if(x.id==='laura'&&S.pago==='pagada')cobra(S.medioPago||'Mercado Pago',['Efectivo','Transferencia'].includes(S.medioPago)?'Manual':'Automático',x.p); // conserva su lugar: el cambio se ve en la primera página
  if(x.id==='juan'&&S.juan==='ok')cobra(S.juanMedio||'Transferencia','Manual',4.2);
  if(x.id==='juan'&&S.juan==='no')Object.assign(y,{ope:'Rechazada',p:1.5});
  if(x.id==='pablo'&&S.pablo)cobra('Efectivo','Manual',4.4);
@@ -511,7 +511,7 @@ const FILAS=()=>[
 {id:'florencia',nro:'00784',nom:'Florencia Paz',per:'12/2026',ven:'Sin vencer',imp:'$15.000',cob:'Cobrado',ope:'Aprobada',med:'Mercado Pago',seg:0,p:10,fecha:'02/12/2026',ori:'Automático',op:'140886120594'},
 {id:'julieta',nro:'00493',nom:'Julieta Navarro',per:'12/2026',ven:'Sin vencer',imp:'$15.000',cob:'Cobrado',ope:'Aprobada',med:'Efectivo',seg:0,p:11,fecha:'01/12/2026',ori:'Manual'},
 {id:'oscar',nro:'00167',nom:'Oscar Giménez',per:'11/2026',ven:'Vencida',imp:'$15.000',cob:'Cobrado',ope:'Aprobada',med:'Efectivo',seg:0,p:12,fecha:'20/11/2026',ori:'Manual'}];
-let R=[],F={},q='',ord='pri',vuelve,lugar={};
+let R=[],F={},q='',ord='pri',vuelve,lugar={},pag=0,LISTA=[];const POR_PAG=10;
 /* Criterios de Cobranzas (V16, pp. 37 y 40). F reúne los filtros de la barra (período, cobro, medio y seguimiento) y los criterios que solo aplican las cards: ope y sop.
    Una card está activa si los criterios, sin contar el período, son exactamente los suyos. */
 const SIN_OP='Sin operación activa',SEG='En seguimiento';
@@ -522,17 +522,19 @@ const pasa=(x,c)=>Object.entries(c).every(([k,v])=>cumple(x,k,v));
 const activa=k=>{const c=CARDS[k][2],a=Object.keys(F).filter(z=>z!=='per');return a.length===Object.keys(c).length&&a.every(z=>F[z]===c[z])};
 const soloPer=()=>F.per?{per:F.per}:{};
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function pinta(fijo){const antes=Object.fromEntries(R.map(x=>[x.id,x])),ids=()=>$$('#tb tr[data-id]').map(r=>r.dataset.id).join(),habia=$('#tb').children.length,ids0=ids();R=filas();if(!fijo)lugar=Object.fromEntries(R.map(x=>[x.id,x.p])); // fijo: conserva el orden durante una acción
+/* fijo: la lista conserva orden y página. Sin fijo, vuelve a la primera */
+function pinta(fijo){if(!fijo)pag=0;const antes=Object.fromEntries(R.map(x=>[x.id,x])),ids=()=>$$('#tb tr[data-id]').map(r=>r.dataset.id).join(),habia=$('#tb').children.length,ids0=ids();R=filas();if(!fijo)lugar=Object.fromEntries(R.map(x=>[x.id,x.p])); // fijo: conserva el orden durante una acción
  const delPer=R.filter(x=>!F.per||x.per===F.per);
  // Las cards se actualizan sin redibujarlas, para que la selección haga su transición
  const cuenta=c=>delPer.filter(x=>pasa(x,c)).length;if(!$('#ops').children.length)$('#ops').innerHTML=Object.entries(CARDS).map(([k,[t,v,c,i]])=>cardOp(k,t,cuenta(c),v,activa(k),i)).join('');
  else for(const [k,[,,c]] of Object.entries(CARDS)){const b=$(`[data-card=${k}]`),n=b.querySelector('strong'),t=cuenta(c)+'';b.setAttribute('aria-pressed',activa(k));if(n.textContent!==t){n.textContent=t;mueve(n,[{opacity:0},{opacity:1}])}}
- const v=R.filter(x=>pasa(x,F)&&(!q||norm(x.nom).includes(norm(q))||x.nro.includes(q))).sort((a,b)=>ord==='nro'?Number(a.nro)-Number(b.nro):ord==='nom'?a.nom.localeCompare(b.nom,'es'):lugar[a.id]-lugar[b.id]);
+ LISTA=R.filter(x=>pasa(x,F)&&(!q||norm(x.nom).includes(norm(q))||x.nro.includes(q))).sort((a,b)=>ord==='nro'?Number(a.nro)-Number(b.nro):ord==='nom'?a.nom.localeCompare(b.nom,'es'):lugar[a.id]-lugar[b.id]);
+ const total=Math.max(1,Math.ceil(LISTA.length/POR_PAG));pag=Math.min(pag,total-1);const v=LISTA.slice(pag*POR_PAG,(pag+1)*POR_PAG);
  $('#tb').innerHTML=v.map(filaCobro).join('')||'<tr><td colspan="10" style="padding:32px 16px">No encontramos cuotas con esa combinación. Probá con otra búsqueda o quitá algún filtro.</td></tr>';
  if(habia&&ids()!==ids0)mueve($('#tb'),[{opacity:.4},{opacity:1}]);marcaFilas(antes,v);
  const ks=Object.keys(CAT).filter(k=>F[k]);mueveChips($('#act'),()=>{$('#act').hidden=!ks.length;$('#act').innerHTML=ks.map(k=>chipFiltro(k,CAT[k],F[k])).join('')+'<button class="btn btn--ter" id="limpia">Limpiar filtros</button>'});
- $('#cuantas').textContent=v.length+(v.length===1?' cuota':' cuotas');$('#borra').hidden=!q;
- $('#pag').innerHTML=`<div><button class="icb" aria-disabled="true" aria-label="Página anterior">${ico('back')}</button><b aria-current="page">1</b><button class="icb" aria-disabled="true" aria-label="Página siguiente">${ico('next')}</button></div>`;
+ $('#cuantas').textContent=LISTA.length+(LISTA.length===1?' cuota':' cuotas')+(total>1?`, página ${pag+1} de ${total}`:'');$('#borra').hidden=!q;
+ $('#pag').hidden=total<2;$('#pag').innerHTML=`<div><button class="icb" data-pag="${pag-1}" ${pag?'':'aria-disabled="true"'} aria-label="Página anterior">${ico('back')}</button>${Array.from({length:total},(_,i)=>`<button class="pag__n" data-pag="${i}" aria-label="Página ${i+1}" ${i===pag?'aria-current="page"':''}>${i+1}</button>`).join('')}<button class="icb" data-pag="${pag+1}" ${pag<total-1?'':'aria-disabled="true"'} aria-label="Página siguiente">${ico('next')}</button></div>`;
  $$('[data-f]').forEach(s=>{s.value=F[s.dataset.f]||'';s.classList.toggle('con-valor',!!s.value)});$('#cseg').checked=!!F.seg;$$('th[data-col]').forEach(h=>h.dataset.col===ord?h.setAttribute('aria-sort','ascending'):h.removeAttribute('aria-sort'))}
 const de=id=>R.find(x=>x.id===id);
 function modal(tit,cont){$('#dlg').innerHTML=cuerpoModal(tit,cont);const w=$('.ventana__cont').getBoundingClientRect(),d=$('#dlg').style;d.setProperty('--mt',w.top+'px');d.setProperty('--ml',w.left+'px');d.setProperty('--mr',innerWidth-w.right+'px');d.setProperty('--mb',innerHeight-w.bottom+'px');$('#dlg').showModal();$('#dt').focus()}
@@ -552,6 +554,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');const m
  if(m.quita){delete F[m.quita];pinta();($('[data-quita]')||$('#q')).focus()}
  if(b.id==='limpia'){F={};pinta();$('#q').focus()}
  if(b.id==='borra'){q='';$('#q').value='';pinta();$('#q').focus()}
+ if(m.pag&&b.getAttribute('aria-disabled')!=='true'){const era=b.getAttribute('aria-label');pag=+m.pag;pinta(1);($(`#pag [aria-label="${era}"]:not([aria-disabled])`)||$('#pag [aria-current]')).focus({preventScroll:true})}
  if(m.ord){ord=ord===m.ord?'pri':m.ord;pinta()}
  if(m.baja){const x=de(m.baja);x.cob==='Cobrado'?baja(x):toast('info','Comprobante no disponible','Se habilita cuando se confirma el pago.')}
  if('cerrar' in m)$('#dlg').close();
@@ -564,7 +567,7 @@ addEventListener('scroll',()=>$('#menu').hidden=true,true);document.getElementBy
 const tesoreria=()=>{F={};q='';ord='pri';$('#app').innerHTML=ventana('cobranzas',`<div class="marco cx">${lado([['rec','Cobranzas'],['users','Socios'],['conf','Configuración']],'Marcelo','Tesorería')}<main class="cont"><h1>Cobranzas</h1><div class="ops" id="ops"></div>
 <div class="criterios"><div class="filtros"><div class="busca" id="bus"></div><select class="campo" data-f="per" aria-label="Período"><option value="">Todos los períodos</option><option>12/2026</option><option>11/2026</option></select><select class="campo" data-f="cob" aria-label="Estado de cobro"><option value="">Estado de cobro</option><option>Pendiente</option><option>Cobrado</option></select><select class="campo" data-f="med" aria-label="Medio de pago"><option value="">Medio de pago</option><option>Mercado Pago</option><option>Transferencia</option><option>Efectivo</option></select><label class="switch">Con seguimiento<input type="checkbox" role="switch" id="cseg"></label></div>
 <div class="activos" id="act" role="group" aria-label="Filtros activos" hidden></div></div><p class="sr" id="cuantas" role="status"></p>
-<div class="tabla" tabindex="0" role="region" aria-label="Tabla de cobranzas"><table><thead><tr><th data-col="nro"><button data-ord="nro">N.º de socio<i></i></button></th><th data-col="nom"><button data-ord="nom">Nombre y apellido<i></i></button></th><th>Período</th><th>Vencimiento</th><th class="der">Importe</th><th>Cobro</th><th>Operación</th><th>Medio de pago</th><th>Seguimiento</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table></div><div class="pag" id="pag"></div></main></div>`);
+<div class="tabla" tabindex="0" role="region" aria-label="Tabla de cobranzas"><table><thead><tr><th data-col="nro"><button data-ord="nro">N.º de socio<i></i></button></th><th data-col="nom"><button data-ord="nom">Nombre y apellido<i></i></button></th><th>Período</th><th>Vencimiento</th><th class="der">Importe</th><th>Cobro</th><th>Operación</th><th>Medio de pago</th><th>Seguimiento</th><th>Acciones</th></tr></thead><tbody id="tb"></tbody></table></div><nav class="pag" id="pag" aria-label="Páginas de la tabla"></nav></main></div>`);
 $('#bus').innerHTML=ico('search')+'<input class="campo" id="q" type="search" aria-label="Buscar nombre o número de socio" placeholder="Buscar nombre o número de socio"><button class="icb" id="borra" aria-label="Borrar búsqueda" hidden>'+ico('x')+'</button>';$('#q').addEventListener('input',e=>{q=e.target.value.trim();pinta()});
 $$('[data-ord] i').forEach(i=>i.outerHTML=ico('sort',16));pinta()};
 
@@ -770,11 +773,19 @@ const avisa=()=>parent.postMessage({ronda:v,ruta:location.hash,pago:S.pago,medio
 new MutationObserver(avisa).observe($('#estado'),{childList:true});addEventListener('hashchange',()=>setTimeout(avisa));
 /* Tesorería y comisión dibujan el cambio cuando se las está mirando, para que se vea el movimiento. El dato es siempre el del registro compartido */
 const E=window.enPresentacion;
-const fila=()=>{const c=$('.ventana__cont'),f=$('#tb tr[data-id=laura]');if(c&&f){const a=c.getBoundingClientRect(),b=f.getBoundingClientRect();const t=$('.tabla').getBoundingClientRect(),conCab=b.bottom-t.top+16<a.height;if(b.top<a.top+60||b.bottom>a.bottom-16)c.scrollTop+=conCab?t.top-a.top-8:b.top-a.top-a.height*.55}};
+/* La cuota de Laura puede estar en otra página de la tabla */
+const fila=()=>{if(!$('#tb tr[data-id=laura]')){const i=LISTA.findIndex(x=>x.id==='laura');if(i<0)return;pag=Math.floor(i/POR_PAG);pinta(1)}const c=$('.ventana__cont'),f=$('#tb tr[data-id=laura]');if(c&&f){const a=c.getBoundingClientRect(),b=f.getBoundingClientRect();const t=$('.tabla').getBoundingClientRect(),conCab=b.bottom-t.top+16<a.height;if(b.top<a.top+60||b.bottom>a.bottom-16)c.scrollTop+=conCab?t.top-a.top-8:b.top-a.top-a.height*.55}};
 addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const d=e.data.demo;
  if(d==='reiniciar')$('#reiniciar').click();
  if(d==='seVe'){E.seVe=true;if(E.falta){E.falta=false;if(v==='tesoreria')fila();dispatchEvent(new StorageEvent('storage',{key:CLAVE,newValue:localStorage.getItem(CLAVE)}))}}
  if(d==='noSeVe')E.seVe=false;
- if(d==='laura')fila()});avisa()})();
+ if(d==='laura')fila()});avisa();
+/* Alto que necesita la pantalla completa, para mostrarla sin desplazamiento interno */
+if(v!=='socio'){const alto=()=>{const c=$('.cont'),u=c?.lastElementChild;if(u&&!Object.keys(F).length)parent.postMessage({ronda:v,filaY:(b=>b?b.top+b.height/2:0)($('#tb tr[data-id=laura]')?.getBoundingClientRect()),alto:Math.ceil($('.ventana__barra').offsetHeight+u.getBoundingClientRect().bottom-c.getBoundingClientRect().top+parseFloat(getComputedStyle(c).paddingBottom))},'*')};addEventListener('resize',()=>requestAnimationFrame(alto));document.fonts.ready.then(alto)}
+/* La pantalla puede ser más alta que la ventana de quien la mira: el modal y los avisos se ubican en la parte visible */
+if(v!=='socio'){let B=null;const u0=ubica,m0=modal,aj=()=>{const d=$('#dlg').style;if(B&&$('#dlg').open){d.top=B[0]+'px';d.bottom=innerHeight-B[1]+'px';d.maxHeight=B[1]-B[0]-24+'px'}};
+ ubica=()=>{u0();const e=$('#toast');if(B)e.style.bottom=Math.max(parseFloat(e.style.bottom),innerHeight-B[1]+24)+'px'};modal=(...a)=>{m0(...a);aj()};
+ addEventListener('message',e=>{if(e.source===parent&&e.data?.banda){B=e.data.banda;if($('#toast').matches(':popover-open'))ubica()}})}
+})();
 </script>
 </body></html>
