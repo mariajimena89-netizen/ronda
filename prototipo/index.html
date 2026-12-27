@@ -105,17 +105,19 @@ select.campo.con-valor{border-color:var(--accion);background-color:var(--bg-apoy
 /* Carnet del socio: rasgo propio definido por Jimena. Compacto: la cuota manda */
 .escudo{width:36px;height:42px;flex:none;display:grid;place-items:center;padding-bottom:5px;background:var(--green-400);color:var(--forest-900);font:800 15px/1 var(--f-titulo);clip-path:path("M0 4Q0 0 4 0H32Q36 0 36 4V24Q36 35 18 42Q0 35 0 24Z")}
 .carnet{position:relative;overflow:hidden;isolation:isolate;background:var(--bg-protagonista);color:var(--white);border-radius:var(--r-card)}
-.carnet__club{display:flex;align-items:center;gap:6px;height:36px;padding:8px 16px;background:#80AD90;color:var(--forest-900);font:600 14px/20px var(--f-titulo)}
+/* Carnet: verde claro para la pertenencia al club. El talón sigue en verde oscuro para la gestión de la cuota */
+.carnet:not(.carnet--cuota){background:none}
+.carnet__club{display:flex;align-items:center;gap:6px;height:20px;margin-bottom:8px;font:600 14px/20px var(--f-titulo)}
 .carnet__club .escudo{zoom:.46;background:var(--forest-900);color:var(--white)}.carnet__club>span:last-child{margin-left:auto;font:var(--t-caption)}
-.carnet__arco{position:absolute;z-index:-1;width:150px;height:150px;right:-80px;top:-82px;opacity:.6}.carnet__arco .ronda{width:100%;height:100%}.carnet__arco .ronda *{fill:var(--forest-700)}
-.carnet__socio{position:relative;overflow:hidden;isolation:isolate;padding:16px}.carnet__socio b{display:block;font:700 20px/28px var(--f-titulo);margin-bottom:4px}
-.carnet dl{margin:0;display:flex;gap:20px}.carnet dt{font:var(--t-tabla);color:var(--green-100)}.carnet dd{margin:-4px 0 0;font:var(--t-boton)}
-.carnet__cuota{position:relative;background:var(--bg-protagonista);padding:24px 16px 20px;color:var(--green-100)}.carnet__cuota p{margin:0}
+.carnet__arco{position:absolute;z-index:-1;width:150px;height:150px;right:-80px;top:-82px;opacity:.35}.carnet__arco .ronda{width:100%;height:100%}.carnet__arco .ronda *{fill:var(--green-400)}
+.carnet__socio{position:relative;overflow:hidden;isolation:isolate;padding:12px 16px 16px;background:var(--bg-seleccion);color:var(--forest-900)}.carnet__socio b{display:block;font:700 20px/28px var(--f-titulo)}
+.carnet dl{margin:0;display:flex;gap:16px}.carnet dl div{display:flex;align-items:baseline;gap:4px;white-space:nowrap}.carnet dt{font:var(--t-tabla)}.carnet dd{margin:0;font:var(--t-boton)}
+.carnet__cuota{position:relative;background:var(--bg-protagonista);padding:24px 16px 20px;color:var(--green-100)}.carnet__cuota p{margin:0}.carnet__cuota .carnet__fecha{font:var(--t-boton);color:var(--white)}
 .carnet__mes{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}.carnet__mes .chip{min-height:28px;padding:2px 12px}
 .carnet__cuota strong{display:block;font:800 48px/56px var(--f-titulo);letter-spacing:-.02em;color:var(--white)}
 /* Unido al carnet: línea punteada y dos muescas del color del fondo */
 .carnet__socio+.carnet__cuota{background:radial-gradient(circle at 0 0,var(--bg-app) 10px,transparent 10.5px),radial-gradient(circle at 100% 0,var(--bg-app) 10px,transparent 10.5px),var(--bg-protagonista)}
-.carnet__socio+.carnet__cuota::before{content:'';position:absolute;left:16px;right:16px;top:-1px;border-top:2px dashed var(--green-400)}
+.carnet__socio+.carnet__cuota::before{content:'';position:absolute;left:18px;right:18px;top:-1.5px;height:3px;background:repeating-linear-gradient(90deg,var(--bg-app) 0 8px,transparent 8px 14px)}
 .carnet__socio:has(+.carnet__cuota)::after{content:'';position:absolute;inset:auto 0 0;height:11px;background:radial-gradient(circle at 0 100%,var(--bg-app) 10px,transparent 10.5px),radial-gradient(circle at 100% 100%,var(--bg-app) 10px,transparent 10.5px)}
 .carnet .btn{margin:16px 0 0}.carnet .btn--terosc{margin:4px 0 -8px}.cx .carnet :focus-visible{outline-color:var(--green-400)}
 
@@ -123,7 +125,7 @@ select.campo.con-valor{border-color:var(--accion);background-color:var(--bg-apoy
 /* Suelto: borde superior perforado, como cortado del carnet */
 .carnet--cuota{border-radius:0 0 var(--r-card) var(--r-card);padding-top:4px;-webkit-mask:radial-gradient(circle at 50% 0,transparent 3.5px,#000 4px) 0 0/12px 8px round no-repeat,linear-gradient(#000 0 0) 0 6px/100% calc(100% - 6px) no-repeat;-webkit-mask-repeat:round no-repeat,no-repeat;mask:radial-gradient(circle at 50% 0,transparent 3.5px,#000 4px) 0 0/12px 8px round no-repeat,linear-gradient(#000 0 0) 0 6px/100% calc(100% - 6px) no-repeat}
 /* Sin botones, más compacto: la pantalla de pago entra sin desplazarse en un celular de 390 × 844 */
-.tel__cont--pago .carnet--cuota{margin-top:4px}.tel__cont--pago .carnet__cuota{padding-block:12px}.tel__cont--pago .carnet__mes{min-height:24px}.tel__cont--pago .carnet__cuota strong{line-height:52px}
+.tel__cont--pago .carnet--cuota{margin-top:4px}.tel__cont--pago .carnet__cuota{padding-block:12px}.tel__cont--pago .carnet__mes{min-height:24px}.tel__cont--pago .carnet__mes .chip{min-height:24px;padding-block:0}.tel__cont--pago .carnet__cuota strong{line-height:52px}
 .activ{border:1px solid var(--borde);border-radius:var(--r-card);background:var(--white)}.activ li{display:flex;align-items:center;gap:12px;padding:12px 16px}.activ li+li{border-top:1px solid var(--borde)}
 .activ i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg-seleccion);color:var(--accion)}.activ span{flex:1;min-width:0}.activ b,.activ small{display:block}.activ small{font:var(--t-body);color:var(--texto-secundario)}.activ time{font:var(--t-boton);color:var(--texto-titulo);white-space:nowrap}
 .btn--terosc,.btn--terosc:hover{border-color:transparent;background:none;color:var(--white)}.btn--terosc:hover{text-decoration:underline;text-underline-offset:4px}
@@ -371,10 +373,10 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important}:active{transform:none!important}}
 
 </style></head><body>
-<header class="demo"><a class="demo__tit" href="#" id="marca" aria-label="Ronda, ir a la portada"></a><nav aria-label="Perfiles"><a href="#socio" data-e="socio">Socio</a><a href="#tesoreria" data-e="tesoreria">Tesorería</a><a href="#comision" data-e="comision">Comisión</a></nav><span class="demo__est" id="estado" role="status"></span><button class="btn btn--ter" id="reiniciar">Reiniciar</button></header>
-<div id="app"></div><div id="menu" class="menu cx" role="menu" hidden></div><dialog class="modal cx" id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" popover="manual"></div>
 <script>/* Solo dentro de la presentación: retiene el aviso de cambio mientras la vista no se está mirando */
 window.enPresentacion={seVe:false,falta:false};if(parent!==window&&['tesoreria','comision'].includes(new URLSearchParams(location.search).get('vista')))addEventListener('storage',e=>{if(!enPresentacion.seVe&&(e.key==='ronda-demo'||e.key===null)){enPresentacion.falta=true;e.stopImmediatePropagation()}});</script>
+<header class="demo"><a class="demo__tit" href="#" id="marca" aria-label="Ronda, ir a la portada"></a><nav aria-label="Perfiles"><a href="#socio" data-e="socio">Socio</a><a href="#tesoreria" data-e="tesoreria">Tesorería</a><a href="#comision" data-e="comision">Comisión</a></nav><span class="demo__est" id="estado" role="status"></span><button class="btn btn--ter" id="reiniciar">Reiniciar</button></header>
+<div id="app"></div><div id="menu" class="menu cx" role="menu" hidden></div><dialog class="modal cx" id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" popover="manual"></div>
 <script>
 /* Íconos (Lucide) y piezas compartidas entre el UI Kit y las muestras */
 const CLUB='Club de Amigos';
@@ -388,17 +390,17 @@ const chip=t=>`<span class="chip ${TONO[t]?'chip--'+TONO[t]:''}">${t==='Pagada'?
 // Barra de estado del celular simulado
 const est=`<div class="tel__est" aria-hidden="true"><span>9:41</span><svg width="66" height="14" viewBox="0 0 66 14" fill="currentColor"><path d="M0 9.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V11a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1zM4.7 7a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM9.4 4.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V11a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1zM14.1 2a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M22.4 5.1a9 9 0 0 1 12.2 0M25 7.9a5.200 5.200 0 0 1 7 0"/><circle cx="28.5" cy="10.8" r="1.3"/><rect x="40.5" y="1.5" width="21" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="42.5" y="3.5" width="17" height="7" rx="1.5"/><path d="M63 5v4c.9-.3 1.5-1.1 1.5-2S63.9 5.3 63 5z"/></svg></div>`;
 const escudo='<span class="escudo" aria-hidden="true">CA</span>';
-/* Talón de la cuota: en Inicio va unido al carnet; en el resto, suelto y con el borde perforado. «Pendiente» no lleva etiqueta: ya lo dicen el vencimiento y el botón */
-const cuotaHtml=(estado,linea,accion)=>`<div class="carnet__cuota"><div class="carnet__mes"><p>Cuota de diciembre</p>${estado==='Pendiente'?'':chip(estado)}</div><strong>$15.000</strong>${linea?`<p>${linea}</p>`:''}${accion}</div>`;
+/* Talón de la cuota: en Inicio va unido al carnet; en el resto, suelto y con el borde perforado. Los cuatro estados llevan etiqueta */
+const cuotaHtml=(estado,linea,accion)=>`<div class="carnet__cuota"><div class="carnet__mes"><p>Cuota de diciembre</p>${chip(estado)}</div><strong>$15.000</strong>${linea?`<p class="carnet__fecha">${linea}</p>`:''}${accion}</div>`;
 /* Solo la cuota, para Mis cuotas y Pagar cuota. El carnet completo queda en Inicio */
 const cardCuota=(estado,linea,accion='')=>`<section class="carnet carnet--cuota" aria-label="Tu cuota de diciembre">${cuotaHtml(estado,linea,accion)}</section>`;
 /* Informativo: actividades del club en las que está inscripto el socio */
 const actividades=as=>`<ul class="activ">${as.map(([i,n,d,h])=>`<li><i>${ico(i)}</i><span><b>${n}</b><small>${d}</small></span><time>${h}</time></li>`).join('')}</ul>`;
 const tablaCuotas=ms=>`<div class="tabla tabla--socio"><table aria-labelledby="th"><thead><tr><th scope="col">Período</th><th scope="col" class="der">Importe</th><th scope="col">Estado</th></tr></thead><tbody>${ms.map(([m,i,e])=>`<tr><td>${m}</td><td class="num der">${i}</td><td>${chip(e)}</td></tr>`).join('')}</tbody></table></div>`;
-const carnet=(estado,linea,accion='')=>`<section class="carnet" aria-label="Tu carnet y tu cuota"><div class="carnet__club">${escudo}${CLUB}<span>Carnet de socio</span></div><div class="carnet__socio"><i class="carnet__arco" aria-hidden="true">${ronda('',1)}</i><b>Laura Pérez</b><dl><div><dt>N.º de socio</dt><dd>00152</dd></div><div><dt>Categoría</dt><dd>Activo</dd></div><div><dt>Socio desde</dt><dd>2019</dd></div></dl></div>${cuotaHtml(estado,linea,accion)}</section>`;
+const carnet=(estado,linea,accion='')=>`<section class="carnet" aria-label="Tu carnet y tu cuota"><div class="carnet__socio"><i class="carnet__arco" aria-hidden="true">${ronda('',1)}</i><div class="carnet__club">${escudo}${CLUB}<span>Carnet de socio</span></div><b>Laura Pérez</b><dl><div><dt>N.º de socio</dt><dd>00152</dd></div><div><dt>Estado</dt><dd>Activo</dd></div></dl></div>${cuotaHtml(estado,linea,accion)}</section>`;
 /* Header global del socio: Inicio, Mis cuotas y Mi perfil. El título de cada pantalla va en el contenido */
 const headerGlobal=(saludo='Hola, Laura')=>`<header class="hglobal">${ronda('',1)}<span>${saludo}</span><button type="button" class="hglobal__avisos" data-doc="Notificaciones" aria-label="Notificaciones">${ico('bell')}</button></header>`;
-const nav=a=>`<nav class="nav" aria-label="Secciones">${[['idcard','Carnet'],['rec','Cuotas'],['user','Perfil']].map(([i,t])=>`<button type="button" ${t===a?'aria-current="page"':''}>${ico(i,24)}${t}</button>`).join('')}</nav>`;
+const nav=a=>`<nav class="nav" aria-label="Secciones">${[['home','Inicio'],['rec','Cuotas'],['user','Perfil']].map(([i,t])=>`<button type="button" ${t===a?'aria-current="page"':''}>${ico(i,24)}${t}</button>`).join('')}</nav>`;
 const datos=o=>`<dl class="datos">${Object.entries(o).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
 /* Comprobante de pago: documento que emite el club. Hora y números ficticios; OPERACION es la misma que muestra Mercado Pago */
 const OPERACION='141208536970';
@@ -678,7 +680,7 @@ const venceNotif=()=>{seVa=setTimeout(()=>globo?.matches(':hover,:focus-visible'
 const muestraNotif=()=>{llega=0;const t=$('.iphone .tel');if(!t||S.pago!=='pagada'||!(S.aviso||propia))return;propia=false;if(S.aviso){S.aviso=false;guarda()}t.insertAdjacentHTML('beforeend',notif());globo=t.lastElementChild;venceNotif()};
 function avisaWhatsapp(q){if(S.pago!=='pagada'||q==='whatsapp'){olvidaNotif();if(S.pago==='pagada'&&S.aviso){S.aviso=false;guarda()}return}
  if(globo){globo.style.animation='none';$('.iphone .tel').append(globo)}else if(S.aviso||propia)llega||=setTimeout(muestraNotif,LLEGA)}
-const inicio=()=>tel('Carnet','',`${miCuota(carnet,b('Ver estado','socio/cuotas','btn--osc'))}<section class="pila pila--tit"><h2 class="tel__sec">Actividades</h2>${actividades([['person','Pilates','Lunes y miércoles','18:00 h'],['waves','Natación','Martes y jueves','19:00 h']])}</section>`,'Carnet');
+const inicio=()=>tel('Inicio','',`${miCuota(carnet,b('Ver estado','socio/cuotas','btn--osc'))}<section class="pila pila--tit"><h2 class="tel__sec">Actividades</h2>${actividades([['person','Pilates','Lunes y miércoles','18:00 h'],['waves','Natación','Martes y jueves','19:00 h']])}</section>`,'Inicio');
 const comprobante=()=>`<div class="tel visor">${est}<div class="visor__barra"><button data-ir="socio/${S.desde==='whatsapp'?'whatsapp':'cuotas'}" aria-label="Cerrar comprobante">${ico('x',24)}</button><h1>Cuota diciembre 2026.pdf</h1></div><div class="visor__doc cx">${recibo(S.medioPago)}</div><button class="visor__comp" data-doc="Compartir comprobante" aria-label="Compartir comprobante">${ico('share',24)}</button></div>`;
 
 /* ---------- Marcos de la demo: no son parte del producto ---------- */
@@ -742,7 +744,7 @@ function render(){clearTimeout(reloj);let [r,p]=location.hash.slice(1).split('/'
 document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;const d=x.dataset;
  if(x.matches('.snack__x')){if(deCuotas&&(S.efectivo||S.avisaRechazo)&&S.pago==='pendiente'){S.efectivo=S.avisaRechazo=false;guarda()}cierraSnack();return}
  if(d.ir)ir(d.ir);
- if(x.closest('.nav')){const t=x.textContent.trim();t==='Carnet'?ir('socio/inicio'):t==='Cuotas'?ir('socio/cuotas'):0}
+ if(x.closest('.nav')){const t=x.textContent.trim();t==='Inicio'?ir('socio/inicio'):t==='Cuotas'?ir('socio/cuotas'):0}
  if(d.a==='continuar'){if(S.medio==='mp')ir('socio/checkout');else if(S.medio==='tr')ir('socio/transferencia');else if(S.medio==='ef'){S.efectivo=true;S.avisaRechazo=false;guarda();ir('socio/cuotas')}}
  if(d.copia){navigator.clipboard?.writeText(COPIA[d.copia]).catch(()=>{});toast('exito',d.copia+' copiado','Ya podés pegarlo en la app de tu banco.')}
  if(d.a==='adjuntar'||d.a==='quitar'){S.adjunto=d.a==='adjuntar';guarda();render();$(S.adjunto?'[data-a=enviar]':'[data-a=adjuntar]').focus({preventScroll:true})}
