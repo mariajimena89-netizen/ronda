@@ -373,6 +373,8 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background
 </style></head><body>
 <header class="demo"><a class="demo__tit" href="#" id="marca" aria-label="Ronda, ir a la portada"></a><nav aria-label="Perfiles"><a href="#socio" data-e="socio">Socio</a><a href="#tesoreria" data-e="tesoreria">Tesorería</a><a href="#comision" data-e="comision">Comisión</a></nav><span class="demo__est" id="estado" role="status"></span><button class="btn btn--ter" id="reiniciar">Reiniciar</button></header>
 <div id="app"></div><div id="menu" class="menu cx" role="menu" hidden></div><dialog class="modal cx" id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" popover="manual"></div>
+<script>/* Solo dentro de la presentación: retiene el aviso de cambio mientras la vista no se está mirando */
+window.enPresentacion={seVe:false,falta:false};if(parent!==window&&['tesoreria','comision'].includes(new URLSearchParams(location.search).get('vista')))addEventListener('storage',e=>{if(!enPresentacion.seVe&&(e.key==='ronda-demo'||e.key===null)){enPresentacion.falta=true;e.stopImmediatePropagation()}});</script>
 <script>
 /* Íconos (Lucide) y piezas compartidas entre el UI Kit y las muestras */
 const CLUB='Club de Amigos';
@@ -754,4 +756,23 @@ addEventListener('hashchange',render);addEventListener('storage',e=>{if(e.key===
  S=n;render()}});
 $('#marca').innerHTML=ronda();R=filas();render();
 
-</script></body></html>
+</script><style>/* Solo dentro de la presentación (?vista=): oculta los controles de la demo y deja el fondo transparente. El producto no cambia */
+html[data-vista],html[data-vista] body{background:transparent}html[data-vista] body{overflow:hidden}
+html[data-vista] .demo,html[data-vista] .escena .pasos{display:none!important}
+html[data-vista=socio] #app{overflow:hidden}html[data-vista=socio] .escena{padding:0}html[data-vista=socio] .iphone{grid-column:2}
+html[data-vista] .mesa{padding:0}html[data-vista] .ventana{border:0;box-shadow:none}
+@media(max-width:600px){html[data-vista=socio] .escena{grid-template-rows:minmax(0,1fr)}html[data-vista=socio] .iphone{grid-column:1}}
+</style><script>
+(()=>{const v=new URLSearchParams(location.search).get('vista');if(!v||parent===window)return;document.documentElement.dataset.vista=v;dispatchEvent(new Event('resize'));
+const avisa=()=>parent.postMessage({ronda:v,ruta:location.hash,pago:S.pago,medio:S.medioPago,efectivo:S.efectivo},'*');
+new MutationObserver(avisa).observe($('#estado'),{childList:true});addEventListener('hashchange',()=>setTimeout(avisa));
+/* Tesorería y comisión dibujan el cambio cuando se las está mirando, para que se vea el movimiento. El dato es siempre el del registro compartido */
+const E=window.enPresentacion;
+const fila=()=>{const c=$('.ventana__cont'),f=$('#tb tr[data-id=laura]');if(c&&f){const a=c.getBoundingClientRect(),b=f.getBoundingClientRect();const t=$('.tabla').getBoundingClientRect(),conCab=b.bottom-t.top+16<a.height;if(b.top<a.top+60||b.bottom>a.bottom-16)c.scrollTop+=conCab?t.top-a.top-8:b.top-a.top-a.height*.55}};
+addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const d=e.data.demo;
+ if(d==='reiniciar')$('#reiniciar').click();
+ if(d==='seVe'){E.seVe=true;if(E.falta){E.falta=false;if(v==='tesoreria')fila();dispatchEvent(new StorageEvent('storage',{key:CLAVE,newValue:localStorage.getItem(CLAVE)}))}}
+ if(d==='noSeVe')E.seVe=false;
+ if(d==='laura')fila()});avisa()})();
+</script>
+</body></html>
