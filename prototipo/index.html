@@ -375,8 +375,11 @@ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important}:active{transform:none!important}}
 
 </style></head><body>
-<script>/* Solo dentro de la presentación: retiene el aviso de cambio mientras la vista no se está mirando */
-window.enPresentacion={seVe:false,falta:false};if(parent!==window&&['tesoreria','comision'].includes(new URLSearchParams(location.search).get('vista')))addEventListener('storage',e=>{if(!enPresentacion.seVe&&(e.key==='ronda-demo'||e.key===null)){enPresentacion.falta=true;e.stopImmediatePropagation()}});</script>
+<script>/* Solo dentro de la presentación. El dato se aplica siempre en el momento; si la fila o los indicadores no se están mirando, se recuerda cómo estaban para mostrar el cambio después */
+window.enPresentacion={v:new URLSearchParams(location.search).get('vista'),seVe:false,antes:null,ultimo:undefined,lee(){try{return localStorage.getItem('ronda-demo')}catch{return undefined}}};
+if(parent!==window&&enPresentacion.v)addEventListener('storage',e=>{const E=enPresentacion;if(e.key!=='ronda-demo'&&e.key!==null)return;const n=e.newValue??null,hoy=E.lee();
+ if(n===E.ultimo||(e.isTrusted&&hoy!==undefined&&hoy!==n))return e.stopImmediatePropagation(); // repetido, o ya hay uno más nuevo en camino
+ E.ultimo=n;if(E.v==='tesoreria'&&!E.seVe)E.antes??=R});</script>
 <header class="demo"><a class="demo__tit" href="#" id="marca" aria-label="Ronda, ir a la portada"></a><nav aria-label="Perfiles"><a href="#socio" data-e="socio">Socio</a><a href="#tesoreria" data-e="tesoreria">Tesorería</a><a href="#comision" data-e="comision">Comisión</a></nav><span class="demo__est" id="estado" role="status"></span><button class="btn btn--ter" id="reiniciar">Reiniciar</button></header>
 <div id="app"></div><div id="menu" class="menu cx" role="menu" hidden></div><dialog class="modal cx" id="dlg" aria-labelledby="dt"></dialog><div id="toast" role="status" popover="manual"></div>
 <script>
@@ -628,7 +631,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const INICIAL=()=>({pago:'pendiente',medio:'mp',medioPago:'',efectivo:false,aviso:false,nuevo:false,mes:'Dic',seg:{},juan:'',pablo:false,casos:{},adjunto:false,enviado:false,rechazo:false,avisaRechazo:false}); // pago: pendiente → proceso (Mercado Pago) o validacion (transferencia) → pagada. rechazo: tesorería rechazó la transferencia de Laura. juan: '' | ok | no. pablo: efectivo registrado. casos: lo que se resolvió en el resto de las filas de Cobranzas, id → medio de pago o 'no'
 const CLAVE='ronda-demo';let S;
 try{S={...INICIAL(),...JSON.parse(localStorage.getItem(CLAVE)||'{}')}}catch{S=INICIAL()}
-const guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(S))}catch{}};
+const guarda=()=>{const t=JSON.stringify(S);try{localStorage.setItem(CLAVE,t)}catch{}window.alGuardar?.(t)}; // alGuardar: solo dentro de la presentación
 const ir=h=>{location.hash==='#'+h?render():location.hash=h};
 /* Snackbar: superpuesto abajo, por encima de la barra de navegación. dura: 0 = queda hasta cerrarlo o cambiar de pantalla */
 let tt,deCuotas=false;
@@ -771,19 +774,43 @@ html[data-vista] .mesa{padding:0}html[data-vista] .ventana{border:0;box-shadow:n
 @media(max-width:600px){html[data-vista=socio] .escena{grid-template-rows:minmax(0,1fr)}html[data-vista=socio] .iphone{grid-column:1}}
 </style><script>
 (()=>{const v=new URLSearchParams(location.search).get('vista');if(!v||parent===window)return;document.documentElement.dataset.vista=v;dispatchEvent(new Event('resize'));
+const E=window.enPresentacion;E.ultimo=E.lee();
 const avisa=()=>parent.postMessage({ronda:v,ruta:location.hash,pago:S.pago,medio:S.medioPago,efectivo:S.efectivo},'*');
 new MutationObserver(avisa).observe($('#estado'),{childList:true});addEventListener('hashchange',()=>setTimeout(avisa));
-/* Tesorería y comisión dibujan el cambio cuando se las está mirando, para que se vea el movimiento. El dato es siempre el del registro compartido */
-const E=window.enPresentacion;
-/* La cuota de Laura puede estar en otra página de la tabla */
-const fila=()=>{if(!$('#tb tr[data-id=laura]')){const i=LISTA.findIndex(x=>x.id==='laura');if(i<0)return;pag=Math.floor(i/POR_PAG);pinta(1)}const c=$('.ventana__cont'),f=$('#tb tr[data-id=laura]');if(c&&f){const a=c.getBoundingClientRect(),b=f.getBoundingClientRect();const t=$('.tabla').getBoundingClientRect(),conCab=b.bottom-t.top+16<a.height;if(b.top<a.top+60||b.bottom>a.bottom-16)c.scrollTop+=conCab?t.top-a.top-8:b.top-a.top-a.height*.55}};
+/* Un solo registro para las tres pantallas. Cada cambio llega por dos caminos, el almacenamiento del navegador y la presentación: si uno falla, está el otro */
+window.alGuardar=t=>{E.ultimo=t;parent.postMessage({ronda:v,estado:t},'*')};
+const aplica=t=>{if(t!==E.ultimo)dispatchEvent(new StorageEvent('storage',{key:CLAVE,newValue:t}))},alDia=()=>{const t=E.lee();if(t!==undefined)aplica(t)};
+/* La cuota de Laura puede estar en otra página de la tabla o fuera de los filtros */
+const fila=busca=>{if(!$('#tb tr[data-id=laura]')){let i=LISTA.findIndex(x=>x.id==='laura');if(i<0){if(!busca)return;F={};q='';$('#q').value='';pinta();i=LISTA.findIndex(x=>x.id==='laura')}pag=Math.floor(i/POR_PAG);pinta(1)}const c=$('.ventana__cont'),f=$('#tb tr[data-id=laura]');if(c&&f){const a=c.getBoundingClientRect(),b=f.getBoundingClientRect();const t=$('.tabla').getBoundingClientRect(),conCab=b.bottom-t.top+16<a.height;if(b.top<a.top+60||b.bottom>a.bottom-16)c.scrollTop+=conCab?t.top-a.top-8:b.top-a.top-a.height*.55}};
+const dondeFila=()=>(b=>b?b.top+b.height/2:0)($('#tb tr[data-id=laura]')?.getBoundingClientRect());
+/* Tesorería: el dato ya cambió; al llegar a la fila se repite el movimiento que no se vio */
+const repasa=()=>{const a=E.antes;E.antes=null;if(!a||v!=='tesoreria')return;const l=a.find(x=>x.id==='laura'),n=R.find(x=>x.id==='laura');if(l.cob===n.cob&&l.ope===n.ope)return;fila();
+ marcaFilas(Object.fromEntries(a.map(x=>[x.id,x])),LISTA.slice(pag*POR_PAG,(pag+1)*POR_PAG));
+ const cuenta=(r,c)=>r.filter(x=>(!F.per||x.per===F.per)&&pasa(x,c)).length;for(const [k,[,,c]] of Object.entries(CARDS))if(cuenta(a,c)!==cuenta(R,c))mueve($(`[data-card=${k}] strong`),[{opacity:0},{opacity:1}])};
+/* Comisión: los gráficos crecen cuando se llega a ellos y los indicadores pasan del valor anterior al nuevo a la vista. Los números siempre son los del registro */
+let mira=()=>{},deCero=()=>{};
+if(v==='comision'){let fin=visto,act=MESES.findIndex(m=>m[0]===S.mes),desde=null,crecio=false,B=[0,0];const anima=animaComision;
+ cancelAnimationFrame(cuadro);if(fin)pintaComision(fin,act);
+ const ve=(s,p)=>{const r=$(s)?.getBoundingClientRect();return r&&r.top>=B[0]-1&&r.top+r.height*p<=B[1]};
+ animaComision=(n,i)=>{act=i;const era=fin,cambia=era&&JSON.stringify(era)!==JSON.stringify(n);fin=n;if(quieto()||!cambia){visto=n;return}
+  if(ve('.kpis',1)||ve('.dos',.3)){desde=null;crecio=true;return anima(n,i,false)}desde??=era;visto=n};
+ const crece=()=>{cancelAnimationFrame(cuadro);const de=visto,D=JSON.stringify(de)!==JSON.stringify(fin);let t0;const paso=ms=>{t0??=ms;const t=ms-t0,z=t>=1050;visto=z||!D?fin:mezcla(de,fin,suave(t/MOV.dato));const viva=pintaComision(visto,act,z?null:{num:1,anillo:suave((t-100)/MOV.dato),col:(n,c)=>suave((t-100-n*35-(c?120:0))/400)});if(viva&&!z)cuadro=requestAnimationFrame(paso)};paso(performance.now())};
+ mira=b=>{B=b;if(quieto()){desde=null;return}
+  if(desde&&ve('.kpis',1)){visto=desde;desde=null;anima(fin,act,true)}
+  if(!crecio&&ve('.dos',.3)){crecio=true;desde=null;crece()}};
+ deCero=()=>{desde=null;crecio=false;mira(B)}}
+/* Reiniciar: las tres pantallas vuelven juntas al comienzo, sin filtros ni ventanas abiertas */
+const reinicia=()=>{E.ultimo=null;if(v==='socio')return $('#reiniciar').click();try{localStorage.removeItem(CLAVE)}catch{}S=INICIAL();E.antes=null;$('#menu').hidden=true;if($('#dlg').open)$('#dlg').close();cierraSnack();
+ if(v==='tesoreria'){R=filas();tesoreria()}else{comision();deCero()}$('.ventana__cont').scrollTop=0;avisa()};
 addEventListener('message',e=>{if(e.source!==parent||!e.data)return;const d=e.data.demo;
- if(d==='reiniciar')$('#reiniciar').click();
- if(d==='seVe'){E.seVe=true;if(E.falta){E.falta=false;if(v==='tesoreria')fila();dispatchEvent(new StorageEvent('storage',{key:CLAVE,newValue:localStorage.getItem(CLAVE)}))}}
+ if(d==='reiniciar')return reinicia();
+ if(e.data.estado!==undefined){const t=E.lee();return aplica(t===undefined?e.data.estado:t)}
+ if(e.data.mira){alDia();mira(e.data.mira);if(v==='tesoreria')parent.postMessage({ronda:v,filaY:dondeFila()},'*')}
+ if(d==='seVe'){alDia();E.seVe=true;repasa()}
  if(d==='noSeVe')E.seVe=false;
- if(d==='laura')fila()});avisa();
+ if(d==='laura'){alDia();fila(1);parent.postMessage({ronda:v,filaY:dondeFila()},'*')}});avisa();
 /* Alto que necesita la pantalla completa, para mostrarla sin desplazamiento interno */
-if(v!=='socio'){const alto=()=>{const c=$('.cont'),u=c?.lastElementChild;if(u&&!Object.keys(F).length)parent.postMessage({ronda:v,filaY:(b=>b?b.top+b.height/2:0)($('#tb tr[data-id=laura]')?.getBoundingClientRect()),alto:Math.ceil($('.ventana__barra').offsetHeight+u.getBoundingClientRect().bottom-c.getBoundingClientRect().top+parseFloat(getComputedStyle(c).paddingBottom))},'*')};addEventListener('resize',()=>requestAnimationFrame(alto));document.fonts.ready.then(alto)}
+if(v!=='socio'){const alto=()=>{const c=$('.cont'),u=c?.lastElementChild;if(u&&!Object.keys(F).length)parent.postMessage({ronda:v,filaY:dondeFila(),alto:Math.ceil($('.ventana__barra').offsetHeight+u.getBoundingClientRect().bottom-c.getBoundingClientRect().top+parseFloat(getComputedStyle(c).paddingBottom))},'*')};addEventListener('resize',()=>requestAnimationFrame(alto));document.fonts.ready.then(alto)}
 /* La pantalla puede ser más alta que la ventana de quien la mira: el modal y los avisos se ubican en la parte visible */
 if(v!=='socio'){let B=null;const u0=ubica,m0=modal,aj=()=>{const d=$('#dlg').style;if(B&&$('#dlg').open){d.top=B[0]+'px';d.bottom=innerHeight-B[1]+'px';d.maxHeight=B[1]-B[0]-24+'px'}};
  ubica=()=>{u0();const e=$('#toast');if(B)e.style.bottom=Math.max(parseFloat(e.style.bottom),innerHeight-B[1]+24)+'px'};modal=(...a)=>{m0(...a);aj()};
